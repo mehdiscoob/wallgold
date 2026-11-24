@@ -12,6 +12,9 @@
             <directory>tests/Feature</directory>
         </testsuite>
     </testsuites>
+    <testsuite name="Modules">
+        <directory suffix="Test.php">./app/Modules</directory>
+    </testsuite>
     <source>
         <include>
             <directory>app</directory>

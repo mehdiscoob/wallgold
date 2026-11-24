@@ -1,0 +1,28 @@
+<?php
+
+namespace App\Modules\GoldPrice\Providers;
+
+use App\Modules\GoldPrice\Contracts\GoldPriceProvider;
+use Illuminate\Support\ServiceProvider;
+use InvalidArgumentException;
+
+final class GoldPriceServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        $this->app->bind(
+            GoldPriceProvider::class,
+            function ($app): GoldPriceProvider {
+                return match (config('gold-price.provider')) {
+                    'mock' => $app->make(MockGoldPriceProvider::class),
+
+                    'api' => $app->make(ApiGoldPriceProvider::class),
+
+                    default => throw new InvalidArgumentException(
+                        'Unsupported gold price provider.'
+                    ),
+                };
+            }
+        );
+    }
+}
