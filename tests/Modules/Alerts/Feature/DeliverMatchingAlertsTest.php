@@ -68,4 +68,17 @@ final class DeliverMatchingAlertsTest extends TestCase
         Mail::assertQueued(AlertTriggeredMail::class, 1);
         $this->assertDatabaseCount('alerts', 0);
     }
+
+    public function test_it_keeps_claiming_until_every_crossed_alert_is_delivered(): void
+    {
+        Mail::fake();
+        config(['alerts.claim_batch' => 2]);
+        Alert::factory()->count(5)->create([
+            'target_price' => '2600.00000000',
+            'direction' => 'above',
+        ]);
+        app(DeliverMatchingAlerts::class)->execute('2700');
+        Mail::assertQueued(AlertTriggeredMail::class, 5);
+        $this->assertDatabaseCount('alerts', 0);
+    }
 }
