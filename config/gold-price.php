@@ -12,5 +12,7 @@ return [
         'url' => env('GOLD_PRICE_API_URL'),
         'key' => env('GOLD_PRICE_API_KEY'),
         'timeout' => (int) env('GOLD_PRICE_API_TIMEOUT', 5),
+        'retries' => (int) env('GOLD_PRICE_API_RETRIES', 3),
+        'retry_sleep_ms' => (int) env('GOLD_PRICE_API_RETRY_SLEEP', 200),
     ],
 ];
