@@ -3,24 +3,31 @@
 namespace App\Modules\GoldPrice\Tests\Unit;
 
 use App\Modules\GoldPrice\Providers\MockGoldPriceProvider;
-use Carbon\CarbonImmutable;
 use PHPUnit\Framework\TestCase;
 
 final class MockGoldPriceProviderTest extends TestCase
 {
-    public function test_it_returns_valid_mock_gold_price(): void
+    public function test_it_walks_the_price_within_the_configured_step(): void
     {
-        $provider = new MockGoldPriceProvider();
+        $provider = new MockGoldPriceProvider(
+            basePrice: '2650.75',
+            step: '1.50',
+        );
 
-        $result = $provider->getCurrentPrice();
+        $first = $provider->getCurrentPrice();
+        $second = $provider->getCurrentPrice($first->price);
 
-        $this->assertSame('2650.75', $result->price);
-        $this->assertSame('USD', $result->currency);
-        $this->assertSame('troy_ounce', $result->unit);
+        $this->assertSame('USD', $first->currency);
+        $this->assertSame('troy_ounce', $first->unit);
+        $this->assertNotSame($first->price, $second->price);
 
-        $this->assertInstanceOf(
-            CarbonImmutable::class,
-            $result->fetchedAt,
+        $this->assertLessThanOrEqual(
+            1.5,
+            abs((float) $second->price - (float) $first->price),
+        );
+        $this->assertLessThanOrEqual(
+            1.5,
+            abs((float) $first->price - 2650.75),
         );
     }
 }

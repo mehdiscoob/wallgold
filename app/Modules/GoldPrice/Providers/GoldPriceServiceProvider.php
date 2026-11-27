@@ -14,7 +14,10 @@ final class GoldPriceServiceProvider extends ServiceProvider
             GoldPriceProvider::class,
             function ($app): GoldPriceProvider {
                 return match (config('gold-price.provider')) {
-                    'mock' => $app->make(MockGoldPriceProvider::class),
+                    'mock' => $app->make(MockGoldPriceProvider::class, [
+                        'basePrice' => (string) config('gold-price.mock.base_price'),
+                        'step' => (string) config('gold-price.mock.step'),
+                    ]),
 
                     'api' => $app->make(ApiGoldPriceProvider::class),
 
