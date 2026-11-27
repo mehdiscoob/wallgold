@@ -18,8 +18,6 @@ class Alert extends Model
         'target_price',
         'direction',
         'status',
-        'triggered_at',
-        'sent_at',
     ];
 
     protected function casts(): array
@@ -28,8 +26,6 @@ class Alert extends Model
             'target_price' => 'decimal:8',
             'direction' => AlertDirection::class,
             'status' => AlertStatus::class,
-            'triggered_at' => 'immutable_datetime',
-            'sent_at' => 'immutable_datetime',
         ];
     }
 
