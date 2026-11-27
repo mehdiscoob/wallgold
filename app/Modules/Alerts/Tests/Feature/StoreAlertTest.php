@@ -74,4 +74,21 @@ final class StoreAlertTest extends TestCase
 
         $this->assertSame(0, Alert::query()->count());
     }
+
+    public function test_it_rejects_an_empty_or_non_numeric_price(): void
+    {
+        $this->postJson('/api/alerts', [
+            'email' => 'not-an-email',
+            'target_price' => '',
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors(['email', 'target_price']);
+
+        $this->postJson('/api/alerts', [
+            'email' => 'ada@example.com',
+            'target_price' => 'abc',
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors(['target_price']);
+
+        $this->assertSame(0, Alert::query()->count());
+    }
 }
