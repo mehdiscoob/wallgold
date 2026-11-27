@@ -10,6 +10,8 @@ final class GoldPriceServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->mergeConfigFrom(__DIR__.'/../config/gold-price.php', 'gold-price');
+
         $this->app->bind(
             GoldPriceProvider::class,
             function ($app): GoldPriceProvider {
