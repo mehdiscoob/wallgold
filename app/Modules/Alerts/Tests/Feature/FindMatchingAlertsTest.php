@@ -5,6 +5,7 @@ namespace Tests\Feature\Modules\Alerts;
 use App\Modules\Alerts\Models\Alert;
 use App\Modules\Alerts\Queries\FindMatchingAlerts;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Collection;
 use Tests\TestCase;
 
 final class FindMatchingAlertsTest extends TestCase
@@ -33,8 +34,7 @@ final class FindMatchingAlertsTest extends TestCase
             'direction' => 'below',
         ]);
 
-        $alerts = app(FindMatchingAlerts::class)
-            ->execute('4500.00000000');
+        $alerts = $this->matching('4500.00000000');
 
         $this->assertCount(2, $alerts);
 
@@ -51,8 +51,7 @@ final class FindMatchingAlertsTest extends TestCase
             'direction' => 'above',
         ]);
 
-        $alerts = app(FindMatchingAlerts::class)
-            ->execute('4500.00000000');
+        $alerts = $this->matching('4500.00000000');
 
         $this->assertTrue(
             $alerts->contains('id', $alert->id),
@@ -66,17 +65,26 @@ final class FindMatchingAlertsTest extends TestCase
             'direction' => 'above',
         ]);
 
-        $alerts = app(FindMatchingAlerts::class)
-            ->execute('4000.00000000');
+        $alerts = $this->matching('4000.00000000');
 
         $this->assertCount(0, $alerts);
     }
 
     public function test_it_returns_empty_collection_when_no_alerts_exist(): void
     {
-        $alerts = app(FindMatchingAlerts::class)
-            ->execute('4500.00000000');
+        $alerts = $this->matching('4500.00000000');
 
         $this->assertCount(0, $alerts);
+    }
+
+    private function matching(string $currentPrice): Collection
+    {
+        $matched = collect();
+        app(FindMatchingAlerts::class)->each($currentPrice, function ($alerts) use ($matched): void {
+            foreach ($alerts as $alert) {
+                $matched->push($alert);
+            }
+        });
+        return $matched;
     }
 }
