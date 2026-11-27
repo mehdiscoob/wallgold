@@ -20,9 +20,6 @@ return new class extends Migration
             $table->string('direction', 10);
             $table->string('status', 20)->default('active');
 
-            $table->timestamp('triggered_at')->nullable();
-            $table->timestamp('sent_at')->nullable();
-
             $table->timestamps();
 
             $table->index(
