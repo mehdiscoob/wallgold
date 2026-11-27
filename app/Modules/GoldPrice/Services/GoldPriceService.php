@@ -54,4 +54,21 @@ final readonly class GoldPriceService
             fetchedAt: CarbonImmutable::parse($payload['fetched_at']),
         );
     }
+
+    public function refreshIfChanged(): ?GoldPriceData
+    {
+        $previous = $this->read();
+        $current = $this->refresh();
+
+        if ($previous !== null && $this->samePrice($previous->price, $current->price)) {
+            return null;
+        }
+
+        return $current;
+    }
+
+    private function samePrice(string $left, string $right): bool
+    {
+        return abs((float) $left - (float) $right) < 0.00000001;
+    }
 }
