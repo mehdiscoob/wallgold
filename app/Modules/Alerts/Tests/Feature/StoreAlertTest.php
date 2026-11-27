@@ -1,0 +1,77 @@
+<?php
+
+namespace App\Modules\Alerts\Tests\Feature;
+
+use App\Models\User;
+use App\Modules\Alerts\Models\Alert;
+use App\Modules\GoldPrice\Services\GoldPriceService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use Tests\TestCase;
+
+final class StoreAlertTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Cache::forever(GoldPriceService::CACHE_KEY, [
+            'price' => '2650.75',
+            'currency' => 'USD',
+            'unit' => 'troy_ounce',
+            'fetched_at' => '2026-11-27T12:00:00+00:00',
+        ]);
+    }
+
+    public function test_it_creates_an_above_alert_for_a_higher_target(): void
+    {
+        $response = $this->postJson('/api/alerts', [
+            'email' => 'ada@example.com',
+            'target_price' => '2700',
+        ]);
+
+        $response->assertCreated()
+            ->assertJsonPath('email', 'ada@example.com')
+            ->assertJsonPath('direction', 'above');
+
+        $this->assertDatabaseHas('alerts', [
+            'direction' => 'above',
+            'status' => 'active',
+        ]);
+    }
+
+    public function test_it_creates_a_below_alert_when_the_target_is_not_higher(): void
+    {
+        $this->postJson('/api/alerts', [
+            'email' => 'ada@example.com',
+            'target_price' => '2600',
+        ])->assertCreated()
+            ->assertJsonPath('direction', 'below');
+    }
+
+    public function test_it_reuses_the_existing_user_for_the_same_email(): void
+    {
+        User::factory()->create(['email' => 'ada@example.com']);
+
+        $this->postJson('/api/alerts', [
+            'email' => 'ada@example.com',
+            'target_price' => '2700',
+        ])->assertCreated();
+
+        $this->assertSame(1, User::query()->count());
+        $this->assertSame(1, Alert::query()->count());
+    }
+
+    public function test_it_rejects_invalid_input(): void
+    {
+        $this->postJson('/api/alerts', [
+            'email' => 'not-an-email',
+            'target_price' => 0,
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors(['email', 'target_price']);
+
+        $this->assertSame(0, Alert::query()->count());
+    }
+}
