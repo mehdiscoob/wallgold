@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Modules\GoldPrice\Tests\Unit;
+namespace Tests\Modules\GoldPrice\Unit;
 
 use App\Modules\GoldPrice\Providers\ApiGoldPriceProvider;
 use Illuminate\Support\Facades\Http;

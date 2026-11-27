@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature;
+namespace Tests\Modules\Alerts\Feature;
 
 use App\Modules\Alerts\Mail\AlertTriggeredMail;
 use App\Modules\Alerts\Models\Alert;

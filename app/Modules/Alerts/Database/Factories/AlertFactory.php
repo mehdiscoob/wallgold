@@ -2,7 +2,7 @@
 
 namespace App\Modules\Alerts\Database\Factories;
 
-use App\Models\User;
+use App\Modules\Users\Models\User;
 use App\Modules\Alerts\Models\Alert;
 use Illuminate\Database\Eloquent\Factories\Factory;
 

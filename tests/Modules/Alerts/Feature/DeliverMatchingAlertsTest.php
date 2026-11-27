@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Modules\Alerts\Tests\Feature;
+namespace Tests\Modules\Alerts\Feature;
 
-use App\Models\User;
+use App\Modules\Users\Models\User;
 use App\Modules\Alerts\Actions\DeliverMatchingAlerts;
 use App\Modules\Alerts\Mail\AlertTriggeredMail;
 use App\Modules\Alerts\Models\Alert;

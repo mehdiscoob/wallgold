@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Modules\Alerts;
+namespace Tests\Modules\Alerts\Feature;
 
 use App\Modules\Alerts\Models\Alert;
 use App\Modules\Alerts\Queries\FindMatchingAlerts;

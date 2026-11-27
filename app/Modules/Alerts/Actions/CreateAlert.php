@@ -2,7 +2,7 @@
 
 namespace App\Modules\Alerts\Actions;
 
-use App\Models\User;
+use App\Modules\Users\Models\User;
 use App\Modules\Alerts\DTOs\CreateAlertData;
 use App\Modules\Alerts\Enums\AlertDirection;
 use App\Modules\Alerts\Enums\AlertStatus;

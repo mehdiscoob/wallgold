@@ -2,7 +2,7 @@
 
 namespace App\Modules\Alerts\Http\Controllers;
 
-use App\Models\User;
+use App\Modules\Users\Models\User;
 use App\Modules\Alerts\Actions\CreateAlert;
 use App\Modules\Alerts\DTOs\CreateAlertData;
 use App\Modules\Alerts\Http\Requests\StoreAlertRequest;

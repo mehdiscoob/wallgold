@@ -6,13 +6,10 @@
 >
     <testsuites>
         <testsuite name="Unit">
-            <directory>tests/Unit</directory>
+            <directory>tests/Modules/*/Unit</directory>
         </testsuite>
         <testsuite name="Feature">
-            <directory>tests/Feature</directory>
-        </testsuite>
-        <testsuite name="Modules">
-            <directory suffix="Test.php">./app/Modules</directory>
+            <directory>tests/Modules/*/Feature</directory>
         </testsuite>
     </testsuites>
     <source>
