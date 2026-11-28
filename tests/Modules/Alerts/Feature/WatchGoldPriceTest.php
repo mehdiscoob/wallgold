@@ -8,10 +8,10 @@ use App\Modules\GoldPrice\Contracts\GoldPriceProvider;
 use App\Modules\GoldPrice\DTOs\GoldPriceData;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Queue;
 use RuntimeException;
 use Tests\TestCase;
-use Illuminate\Support\Facades\Exceptions;
 
 final class WatchGoldPriceTest extends TestCase
 {

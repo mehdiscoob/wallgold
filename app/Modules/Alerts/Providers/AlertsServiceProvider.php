@@ -14,11 +14,12 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use InvalidArgumentException;
+
 final class AlertsServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->mergeConfigFrom(__DIR__ . '/../config/alerts.php', 'alerts');
+        $this->mergeConfigFrom(__DIR__.'/../config/alerts.php', 'alerts');
 
         $this->app->bind(
             AlertIndex::class,
@@ -28,8 +29,8 @@ final class AlertsServiceProvider extends ServiceProvider
 
                     'redis' => new RedisAlertIndex(
                         redis: $app->make('redis'),
-                        connection: (string)config('alerts.redis.connection'),
-                        key: (string)config('alerts.redis.key'),
+                        connection: (string) config('alerts.redis.connection'),
+                        key: (string) config('alerts.redis.key'),
                     ),
 
                     default => throw new InvalidArgumentException(
@@ -42,11 +43,11 @@ final class AlertsServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        $this->loadMigrationsFrom(__DIR__ . '/../Database/Migrations');
-        $this->loadRoutesFrom(__DIR__ . '/../routes/api.php');
-        RateLimiter::for('alerts', fn(Request $request): array => [
+        $this->loadMigrationsFrom(__DIR__.'/../Database/Migrations');
+        $this->loadRoutesFrom(__DIR__.'/../routes/api.php');
+        RateLimiter::for('alerts', fn (Request $request): array => [
             Limit::perMinute(10)->by($request->ip()),
-            Limit::perHour(20)->by(strtolower((string)$request->input('email'))),
+            Limit::perHour(20)->by(strtolower((string) $request->input('email'))),
         ]);
         if ($this->app->runningInConsole()) {
             $this->commands([

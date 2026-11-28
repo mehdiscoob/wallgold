@@ -32,7 +32,7 @@ final class ApiGoldPriceProviderTest extends TestCase
             ]),
         ]);
 
-        $price = (new ApiGoldPriceProvider())->getCurrentPrice();
+        $price = (new ApiGoldPriceProvider)->getCurrentPrice();
 
         $this->assertSame('2660.10', $price->price);
         $this->assertSame('USD', $price->currency);
@@ -56,7 +56,7 @@ final class ApiGoldPriceProviderTest extends TestCase
                 ], 200),
         ]);
 
-        $price = (new ApiGoldPriceProvider())->getCurrentPrice();
+        $price = (new ApiGoldPriceProvider)->getCurrentPrice();
 
         $this->assertSame('2661.00', $price->price);
         Http::assertSentCount(2);
@@ -70,7 +70,7 @@ final class ApiGoldPriceProviderTest extends TestCase
 
         $this->expectException(RuntimeException::class);
 
-        (new ApiGoldPriceProvider())->getCurrentPrice();
+        (new ApiGoldPriceProvider)->getCurrentPrice();
     }
 
     public function test_it_does_not_call_the_network_without_a_url(): void
@@ -82,7 +82,7 @@ final class ApiGoldPriceProviderTest extends TestCase
         $this->expectException(RuntimeException::class);
 
         try {
-            (new ApiGoldPriceProvider())->getCurrentPrice();
+            (new ApiGoldPriceProvider)->getCurrentPrice();
         } finally {
             Http::assertNothingSent();
         }

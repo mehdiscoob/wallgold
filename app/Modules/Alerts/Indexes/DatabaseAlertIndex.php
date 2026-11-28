@@ -15,13 +15,9 @@ final readonly class DatabaseAlertIndex implements AlertIndex
 {
     private const PRICE_SCALE = 8;
 
-    public function add(Alert $alert): void
-    {
-    }
+    public function add(Alert $alert): void {}
 
-    public function rebuild(): void
-    {
-    }
+    public function rebuild(): void {}
 
     /**
      * @throws Throwable
@@ -76,6 +72,7 @@ final readonly class DatabaseAlertIndex implements AlertIndex
         $highestBelow = Alert::query()
             ->where('direction', AlertDirection::BELOW->value)
             ->max('target_price');
+
         return $highestBelow !== null && bccomp($price, (string) $highestBelow, self::PRICE_SCALE) <= 0;
     }
 }

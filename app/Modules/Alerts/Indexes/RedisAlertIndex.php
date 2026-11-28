@@ -86,9 +86,9 @@ final readonly class RedisAlertIndex implements AlertIndex
         } finally {
             $tooNew->each(fn (Alert $alert) => $this->add($alert));
         }
+
         return $claimed;
     }
-
 
     public function rebuild(): void
     {
@@ -122,8 +122,19 @@ final readonly class RedisAlertIndex implements AlertIndex
         }
     }
 
+    public function crosses(string $price): bool
+    {
+        return (int) $this->redis()->eval(
+            self::CROSSES_SCRIPT,
+            2,
+            $this->key(AlertDirection::ABOVE),
+            $this->key(AlertDirection::BELOW),
+            $price,
+        ) === 1;
+    }
+
     /**
-     * @param list<int> $ids
+     * @param  list<int>  $ids
      * @return array{Collection<int, Alert>, Collection<int, Alert>}
      */
     private function deleteFromDatabase(array $ids, CarbonImmutable $fetchedAt): array
@@ -139,6 +150,7 @@ final readonly class RedisAlertIndex implements AlertIndex
                 $eligible->load('user');
                 Alert::query()->whereKey($eligible->modelKeys())->delete();
             }
+
             return [$eligible, $tooNew];
         });
     }
@@ -151,16 +163,5 @@ final readonly class RedisAlertIndex implements AlertIndex
     private function redis(): Connection
     {
         return $this->redis->connection($this->connection);
-    }
-
-    public function crosses(string $price): bool
-    {
-        return (int) $this->redis()->eval(
-                self::CROSSES_SCRIPT,
-                2,
-                $this->key(AlertDirection::ABOVE),
-                $this->key(AlertDirection::BELOW),
-                $price,
-            ) === 1;
     }
 }

@@ -107,7 +107,7 @@ To run the workers in the foreground instead of the Compose services:
 
 ## Tests
 
-Tests use SQLite in memory, the array cache and the sync queue. `RedisAlertIndexTest` runs against a real Redis and is skipped when it cannot connect.
+Tests use SQLite in memory, the array cache and the sync queue. `RedisAlertIndexTest` runs against a real Redis and is skipped when it cannot connect. GitHub Actions runs the full suite, including Redis, on every push and pull request.
 
 ```bash
 php artisan test                  # Redis tests skipped unless Redis is reachable

@@ -2,8 +2,8 @@
 
 namespace App\Modules\Alerts\Database\Factories;
 
-use App\Modules\Users\Models\User;
 use App\Modules\Alerts\Models\Alert;
+use App\Modules\Users\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -18,7 +18,7 @@ final class AlertFactory extends Factory
         return [
             'user_id' => User::factory(),
             'target_price' => '4500.00000000',
-            'direction' => 'above'
+            'direction' => 'above',
         ];
     }
 }

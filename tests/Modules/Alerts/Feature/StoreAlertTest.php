@@ -2,9 +2,9 @@
 
 namespace Tests\Modules\Alerts\Feature;
 
-use App\Modules\Users\Models\User;
 use App\Modules\Alerts\Models\Alert;
 use App\Modules\GoldPrice\Services\GoldPriceService;
+use App\Modules\Users\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
@@ -37,7 +37,7 @@ final class StoreAlertTest extends TestCase
             ->assertJsonPath('direction', 'above');
 
         $this->assertDatabaseHas('alerts', [
-            'direction' => 'above'
+            'direction' => 'above',
         ]);
     }
 

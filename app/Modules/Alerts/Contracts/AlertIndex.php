@@ -21,5 +21,4 @@ interface AlertIndex
     public function rebuild(): void;
 
     public function crosses(string $price): bool;
-
 }

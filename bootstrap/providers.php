@@ -1,9 +1,15 @@
 <?php
 
+use App\Modules\Alerts\Providers\AlertsServiceProvider;
+use App\Modules\GoldPrice\Providers\GoldPriceServiceProvider;
+use App\Modules\Users\Providers\UsersServiceProvider;
+use App\Providers\AppServiceProvider;
+use App\Providers\HorizonServiceProvider;
+
 return [
-    App\Modules\Users\Providers\UsersServiceProvider::class,
-    App\Modules\GoldPrice\Providers\GoldPriceServiceProvider::class,
-    App\Modules\Alerts\Providers\AlertsServiceProvider::class,
-    App\Providers\AppServiceProvider::class,
-    App\Providers\HorizonServiceProvider::class,
+    UsersServiceProvider::class,
+    GoldPriceServiceProvider::class,
+    AlertsServiceProvider::class,
+    AppServiceProvider::class,
+    HorizonServiceProvider::class,
 ];

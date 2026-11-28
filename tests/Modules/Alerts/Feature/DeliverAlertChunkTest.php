@@ -8,11 +8,11 @@ use App\Modules\Alerts\Jobs\ProcessPriceChange;
 use App\Modules\Alerts\Mail\AlertTriggeredMail;
 use App\Modules\Alerts\Models\Alert;
 use App\Modules\Users\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
-use Carbon\CarbonImmutable;
 
 final class DeliverAlertChunkTest extends TestCase
 {
