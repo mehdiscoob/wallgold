@@ -22,7 +22,7 @@ return new class extends Migration
             $table->timestamps();
 
             $table->index(
-                ['status', 'direction', 'target_price', 'id'],
+                ['direction', 'target_price', 'id'],
                 'alerts_matching_index'
             );
         });
