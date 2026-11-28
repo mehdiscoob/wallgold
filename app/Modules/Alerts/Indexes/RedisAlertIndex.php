@@ -5,6 +5,7 @@ namespace App\Modules\Alerts\Indexes;
 use App\Modules\Alerts\Contracts\AlertIndex;
 use App\Modules\Alerts\Enums\AlertDirection;
 use App\Modules\Alerts\Models\Alert;
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Redis\Factory as RedisFactory;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Redis\Connections\Connection;
@@ -50,27 +51,32 @@ final readonly class RedisAlertIndex implements AlertIndex
         );
     }
 
-    public function claim(string $price, int $limit): Collection
+    public function claim(string $price, CarbonImmutable $fetchedAt, int $limit): Collection
     {
-        do {
-            $ids = $this->redis()->eval(
-                self::CLAIM_SCRIPT,
-                2,
-                $this->key(AlertDirection::ABOVE),
-                $this->key(AlertDirection::BELOW),
-                $price,
-                $limit,
-            );
-
-            if ($ids === [] || $ids === false) {
-                return new Collection;
+        $claimed = new Collection;
+        $tooNew = new Collection;
+        try {
+            while ($claimed->count() < $limit) {
+                $ids = $this->redis()->eval(
+                    self::CLAIM_SCRIPT, 2,
+                    $this->key(AlertDirection::ABOVE),
+                    $this->key(AlertDirection::BELOW),
+                    $price,
+                    $limit - $claimed->count(),
+                );
+                if ($ids === [] || $ids === false) {
+                    break;
+                }
+                [$eligible, $newer] = $this->deleteFromDatabase(array_map('intval', $ids), $fetchedAt);
+                $claimed = $claimed->merge($eligible);
+                $tooNew = $tooNew->merge($newer);
             }
-
-            $claimed = $this->deleteFromDatabase(array_map('intval', $ids));
-        } while ($claimed->isEmpty());
-
+        } finally {
+            $tooNew->each(fn (Alert $alert) => $this->add($alert));
+        }
         return $claimed;
     }
+
 
     public function rebuild(): void
     {
@@ -106,26 +112,22 @@ final readonly class RedisAlertIndex implements AlertIndex
 
     /**
      * @param list<int> $ids
-     * @return Collection<int, Alert>
+     * @return array{Collection<int, Alert>, Collection<int, Alert>}
      */
-    private function deleteFromDatabase(array $ids): Collection
+    private function deleteFromDatabase(array $ids, CarbonImmutable $fetchedAt): array
     {
-        return DB::transaction(function () use ($ids): Collection {
-            $claimed = Alert::query()
-                ->select(['id', 'user_id', 'target_price', 'direction'])
+        return DB::transaction(function () use ($ids, $fetchedAt): array {
+            [$eligible, $tooNew] = Alert::query()
+                ->select(['id', 'user_id', 'target_price', 'direction', 'created_at'])
                 ->whereKey($ids)
                 ->lockForUpdate()
-                ->get();
-
-            if ($claimed->isEmpty()) {
-                return $claimed;
+                ->get()
+                ->partition(fn (Alert $alert): bool => $alert->created_at <= $fetchedAt);
+            if ($eligible->isNotEmpty()) {
+                $eligible->load('user');
+                Alert::query()->whereKey($eligible->modelKeys())->delete();
             }
-
-            $claimed->load('user');
-
-            Alert::query()->whereKey($claimed->modelKeys())->delete();
-
-            return $claimed;
+            return [$eligible, $tooNew];
         });
     }
 

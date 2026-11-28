@@ -4,6 +4,7 @@ namespace App\Modules\Alerts\Jobs;
 
 use App\Modules\Alerts\Contracts\AlertIndex;
 use App\Modules\Alerts\Mail\AlertTriggeredMail;
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Mail;
@@ -17,6 +18,7 @@ final class DeliverAlertChunk implements ShouldQueue
     public function __construct(
         public readonly string $price,
         public readonly string $currency,
+        public readonly CarbonImmutable $fetchedAt
     ) {
         $this->onQueue('alerts');
     }
@@ -25,7 +27,7 @@ final class DeliverAlertChunk implements ShouldQueue
     {
         $limit = (int) config('alerts.claim_batch');
 
-        $claimed = $index->claim($this->price, $limit);
+        $claimed = $index->claim($this->price, $this->fetchedAt, $limit);
 
         foreach ($claimed as $alert) {
             $email = $alert->user?->email;
@@ -43,7 +45,7 @@ final class DeliverAlertChunk implements ShouldQueue
         }
 
         if ($claimed->count() === $limit) {
-            self::dispatch($this->price, $this->currency);
+            self::dispatch($this->price, $this->currency, $this->fetchedAt);
         }
     }
 }

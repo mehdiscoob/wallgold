@@ -12,6 +12,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
+use Carbon\CarbonImmutable;
 
 final class DeliverAlertChunkTest extends TestCase
 {
@@ -29,7 +30,7 @@ final class DeliverAlertChunkTest extends TestCase
             'direction' => 'above',
         ]);
 
-        DeliverAlertChunk::dispatch('2700', 'USD');
+        DeliverAlertChunk::dispatch('2700', 'USD', CarbonImmutable::now());
 
         Mail::assertQueued(AlertTriggeredMail::class, function (AlertTriggeredMail $mail): bool {
             return $mail->hasTo('ada@example.com')
@@ -49,7 +50,7 @@ final class DeliverAlertChunkTest extends TestCase
             'direction' => 'above',
         ]);
 
-        DeliverAlertChunk::dispatch('2700', 'USD');
+        DeliverAlertChunk::dispatch('2700', 'USD', CarbonImmutable::now());
 
         Mail::assertNothingQueued();
         $this->assertModelExists($alert);
@@ -64,8 +65,8 @@ final class DeliverAlertChunkTest extends TestCase
             'direction' => 'below',
         ]);
 
-        DeliverAlertChunk::dispatch('2700', 'USD');
-        DeliverAlertChunk::dispatch('2700', 'USD');
+        DeliverAlertChunk::dispatch('2700', 'USD', CarbonImmutable::now());
+        DeliverAlertChunk::dispatch('2700', 'USD', CarbonImmutable::now());
 
         Mail::assertQueued(AlertTriggeredMail::class, 1);
         $this->assertDatabaseCount('alerts', 0);
@@ -76,16 +77,19 @@ final class DeliverAlertChunkTest extends TestCase
         Mail::fake();
         Queue::fake();
         config(['alerts.claim_batch' => 2]);
+        $fetchedAt = CarbonImmutable::now();
 
         Alert::factory()->count(3)->create([
             'target_price' => '2600.00000000',
             'direction' => 'above',
         ]);
 
-        (new DeliverAlertChunk('2700', 'USD'))->handle(app(AlertIndex::class));
+        (new DeliverAlertChunk('2700', 'USD', $fetchedAt))->handle(app(AlertIndex::class));
 
         Mail::assertQueued(AlertTriggeredMail::class, 2);
-        Queue::assertPushedOn('alerts', DeliverAlertChunk::class, fn (DeliverAlertChunk $job): bool => $job->price === '2700' && $job->currency === 'USD');
+        Queue::assertPushedOn('alerts', DeliverAlertChunk::class, fn (DeliverAlertChunk $job): bool => $job->price === '2700'
+            && $job->currency === 'USD'
+            && $job->fetchedAt->equalTo($fetchedAt));
     }
 
     public function test_a_partial_chunk_ends_the_chain(): void
@@ -99,7 +103,7 @@ final class DeliverAlertChunkTest extends TestCase
             'direction' => 'above',
         ]);
 
-        (new DeliverAlertChunk('2700', 'USD'))->handle(app(AlertIndex::class));
+        (new DeliverAlertChunk('2700', 'USD', CarbonImmutable::now()))->handle(app(AlertIndex::class));
 
         Queue::assertNotPushed(DeliverAlertChunk::class);
     }
@@ -114,7 +118,7 @@ final class DeliverAlertChunkTest extends TestCase
             'direction' => 'above',
         ]);
 
-        ProcessPriceChange::dispatch('2700', 'USD');
+        ProcessPriceChange::dispatch('2700', 'USD', CarbonImmutable::now());
 
         Mail::assertQueued(AlertTriggeredMail::class, 5);
         $this->assertDatabaseCount('alerts', 0);
@@ -124,10 +128,25 @@ final class DeliverAlertChunkTest extends TestCase
     {
         Queue::fake();
         config(['alerts.claim_workers' => 3]);
-
-        (new ProcessPriceChange('2700', 'USD'))->handle();
-
+        $fetchedAt = CarbonImmutable::now();
+        (new ProcessPriceChange('2700', 'USD', $fetchedAt))->handle();
         Queue::assertPushedOn('alerts', DeliverAlertChunk::class);
         Queue::assertPushed(DeliverAlertChunk::class, 3);
+        Queue::assertPushed(DeliverAlertChunk::class, fn (DeliverAlertChunk $job): bool => $job->fetchedAt->equalTo($fetchedAt));
+    }
+
+    public function test_a_stale_price_does_not_trigger_an_alert_created_after_it(): void
+    {
+        Mail::fake();
+        $this->travelTo(CarbonImmutable::parse('2026-01-01 12:00:00'));
+        $staleFetchedAt = CarbonImmutable::now();
+        $this->travel(5)->seconds();
+        $alert = Alert::factory()->create([
+            'target_price' => '2650.00000000',
+            'direction' => 'below',
+        ]);
+        DeliverAlertChunk::dispatch('2600', 'USD', $staleFetchedAt);
+        Mail::assertNothingQueued();
+        $this->assertModelExists($alert);
     }
 }

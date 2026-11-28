@@ -50,11 +50,11 @@ final class RedisAlertIndexTest extends AlertIndexTestCase
             'direction' => 'above',
         ]);
 
-        $this->assertTrue($this->index()->claim('4500', 100)->isEmpty());
+        $this->assertTrue($this->claim('4500')->isEmpty());
 
         $this->index()->rebuild();
 
-        $this->assertSame([$alert->id], $this->index()->claim('4500', 100)->modelKeys());
+        $this->assertSame([$alert->id], $this->claim('4500')->modelKeys());
     }
 
     public function test_ids_missing_from_the_database_are_skipped(): void
@@ -64,6 +64,6 @@ final class RedisAlertIndexTest extends AlertIndexTestCase
 
         $alert = $this->alert('4100', 'above');
 
-        $this->assertSame([$alert->id], $this->index()->claim('4500', 1)->modelKeys());
+        $this->assertSame([$alert->id], $this->claim('4500', 1)->modelKeys());
     }
 }

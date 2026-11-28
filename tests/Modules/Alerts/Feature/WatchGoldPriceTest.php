@@ -29,6 +29,8 @@ final class WatchGoldPriceTest extends TestCase
 
     public function test_it_stops_after_the_tick_limit_and_dispatches_only_on_change(): void
     {
+        $this->freezeTime();
+
         $this->mock(GoldPriceProvider::class, function ($mock): void {
             $mock->shouldReceive('getCurrentPrice')
                 ->times(3)
@@ -38,7 +40,9 @@ final class WatchGoldPriceTest extends TestCase
         $this->artisan('alerts:watch')->assertSuccessful();
 
         Queue::assertPushed(ProcessPriceChange::class, 2);
-        Queue::assertPushed(ProcessPriceChange::class, fn (ProcessPriceChange $job): bool => $job->price === '2700' && $job->currency === 'USD');
+        Queue::assertPushed(ProcessPriceChange::class, fn (ProcessPriceChange $job): bool => $job->price === '2700'
+            && $job->currency === 'USD'
+            && $job->fetchedAt->equalTo(CarbonImmutable::now()));
     }
 
     public function test_a_failing_tick_does_not_stop_the_loop(): void

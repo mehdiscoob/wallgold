@@ -17,7 +17,7 @@ final readonly class CheckGoldPrice
         $price = $this->prices->refreshIfChanged();
 
         if ($price !== null) {
-            ProcessPriceChange::dispatch($price->price, $price->currency);
+            ProcessPriceChange::dispatch($price->price, $price->currency, $price->fetchedAt);
         }
 
         return $price;
