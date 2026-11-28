@@ -1,1 +1,1 @@
-<p>Gold is now {{ $currentPrice }} USD, which crossed your target of {{ $targetPrice }} USD.</p>
+<p>Gold is now {{ $currentPrice }} {{ $currency }}, which crossed your target of {{ $targetPrice }} {{ $currency }}.</p>

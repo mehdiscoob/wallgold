@@ -16,13 +16,9 @@ final class DeliverAlertChunk implements ShouldQueue
 
     public function __construct(
         public readonly string $price,
+        public readonly string $currency,
     ) {
         $this->onQueue('alerts');
-    }
-
-    public function backoff(): array
-    {
-        return [1, 5];
     }
 
     public function handle(AlertIndex $index): void
@@ -39,13 +35,15 @@ final class DeliverAlertChunk implements ShouldQueue
             }
 
             Mail::to($email)->queue(new AlertTriggeredMail(
+                alertId: $alert->id,
                 targetPrice: (string) $alert->target_price,
                 currentPrice: $this->price,
+                currency: $this->currency,
             ));
         }
 
         if ($claimed->count() === $limit) {
-            self::dispatch($this->price);
+            self::dispatch($this->price, $this->currency);
         }
     }
 }
