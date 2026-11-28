@@ -29,14 +29,14 @@ final readonly class DatabaseAlertIndex implements AlertIndex
         return DB::transaction(function () use ($price, $fetchedAt, $limit): Collection {
             $claimed = $this->crossed(AlertDirection::ABOVE, $price, $fetchedAt)
                 ->limit($limit)
-                ->lockForUpdate()
+                ->lock('for update skip locked')
                 ->get();
 
             if ($claimed->count() < $limit) {
                 $claimed = $claimed->merge(
                     $this->crossed(AlertDirection::BELOW, $price, $fetchedAt)
                         ->limit($limit - $claimed->count())
-                        ->lockForUpdate()
+                        ->lock('for update skip locked')
                         ->get()
                 );
             }

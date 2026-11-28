@@ -29,7 +29,7 @@ The watcher stops after the current tick on SIGTERM or SIGINT. It also exits by 
 - `direction = above`, `target_price <= current`
 - `direction = below`, `target_price >= current`
 
-One query with `OR` does not range-scan that index cleanly. Matching rows are selected with `lockForUpdate()` and deleted in the same transaction.
+One query with `OR` does not range-scan that index cleanly. Matching rows are selected with `FOR UPDATE SKIP LOCKED` and deleted in the same transaction.
 
 `redis` also keeps every alert in two sorted sets, `alerts:above` and `alerts:below`, scored by `target_price`. One Lua script runs `ZRANGEBYSCORE ... LIMIT` and `ZREM` on both sets, so a claim is atomic and does not scan MySQL. The claimed ids are then deleted from MySQL under `lockForUpdate()`. MySQL stays the source of truth: a new alert is added to Redis after its insert commits, and `php artisan alerts:rebuild-index` rebuilds both sets from MySQL.
 
