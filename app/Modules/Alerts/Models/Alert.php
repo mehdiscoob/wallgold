@@ -16,16 +16,14 @@ class Alert extends Model
     protected $fillable = [
         'user_id',
         'target_price',
-        'direction',
-        'status',
+        'direction'
     ];
 
     protected function casts(): array
     {
         return [
             'target_price' => 'decimal:8',
-            'direction' => AlertDirection::class,
-            'status' => AlertStatus::class,
+            'direction' => AlertDirection::class
         ];
     }
 
@@ -37,10 +35,5 @@ class Alert extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
-    }
-
-    public function isActive(): bool
-    {
-        return $this->status === AlertStatus::ACTIVE;
     }
 }

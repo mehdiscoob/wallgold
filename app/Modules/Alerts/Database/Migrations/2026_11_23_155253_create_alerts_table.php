@@ -18,7 +18,6 @@ return new class extends Migration
             $table->decimal('target_price', 18, 8);
 
             $table->string('direction', 10);
-            $table->string('status', 20)->default('active');
 
             $table->timestamps();
 
