@@ -5,7 +5,6 @@ namespace App\Modules\Alerts\Models;
 use App\Modules\Users\Models\User;
 use App\Modules\Alerts\Database\Factories\AlertFactory;
 use App\Modules\Alerts\Enums\AlertDirection;
-use App\Modules\Alerts\Enums\AlertStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;

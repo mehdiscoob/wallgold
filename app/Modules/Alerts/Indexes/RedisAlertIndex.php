@@ -4,7 +4,6 @@ namespace App\Modules\Alerts\Indexes;
 
 use App\Modules\Alerts\Contracts\AlertIndex;
 use App\Modules\Alerts\Enums\AlertDirection;
-use App\Modules\Alerts\Enums\AlertStatus;
 use App\Modules\Alerts\Models\Alert;
 use Illuminate\Contracts\Redis\Factory as RedisFactory;
 use Illuminate\Database\Eloquent\Collection;
@@ -86,7 +85,6 @@ final readonly class RedisAlertIndex implements AlertIndex
 
         Alert::query()
             ->select(['id', 'target_price', 'direction'])
-            ->where('status', AlertStatus::ACTIVE->value)
             ->chunkById(1000, function (Collection $alerts) use ($redis, $staging): void {
                 $redis->pipeline(function ($pipe) use ($alerts, $staging): void {
                     foreach ($alerts as $alert) {

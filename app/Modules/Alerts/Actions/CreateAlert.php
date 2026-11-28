@@ -5,7 +5,6 @@ namespace App\Modules\Alerts\Actions;
 use App\Modules\Alerts\Contracts\AlertIndex;
 use App\Modules\Alerts\DTOs\CreateAlertData;
 use App\Modules\Alerts\Enums\AlertDirection;
-use App\Modules\Alerts\Enums\AlertStatus;
 use App\Modules\Alerts\Models\Alert;
 use App\Modules\GoldPrice\Services\GoldPriceService;
 use App\Modules\Users\Models\User;
@@ -29,7 +28,6 @@ final readonly class CreateAlert
             'direction' => $target > $current
                 ? AlertDirection::ABOVE
                 : AlertDirection::BELOW,
-            'status' => AlertStatus::ACTIVE,
         ]);
 
         DB::afterCommit(fn () => $this->index->add($alert));
