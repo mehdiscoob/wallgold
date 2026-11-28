@@ -24,7 +24,7 @@ final class AlertTriggeredMail extends Mailable implements ShouldQueue
         public string $currentPrice,
         public string $currency,
     ) {
-        $this->onQueue('alerts');
+        $this->onQueue('mail');
     }
 
     public function backoff(): array

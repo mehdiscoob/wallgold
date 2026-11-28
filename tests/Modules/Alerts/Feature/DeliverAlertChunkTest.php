@@ -35,7 +35,8 @@ final class DeliverAlertChunkTest extends TestCase
         Mail::assertQueued(AlertTriggeredMail::class, function (AlertTriggeredMail $mail): bool {
             return $mail->hasTo('ada@example.com')
                 && $mail->currentPrice === '2700'
-                && $mail->currency === 'USD';
+                && $mail->currency === 'USD'
+                && $mail->queue === 'mail';
         });
 
         $this->assertModelMissing($alert);
