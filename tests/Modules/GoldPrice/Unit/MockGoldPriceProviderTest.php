@@ -2,7 +2,7 @@
 
 namespace Tests\Modules\GoldPrice\Unit;
 
-use App\Modules\GoldPrice\Providers\MockGoldPriceProvider;
+use App\Modules\GoldPrice\Sources\MockGoldPriceProvider;
 use PHPUnit\Framework\TestCase;
 
 final class MockGoldPriceProviderTest extends TestCase

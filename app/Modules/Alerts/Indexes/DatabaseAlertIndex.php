@@ -13,6 +13,8 @@ use Throwable;
 
 final readonly class DatabaseAlertIndex implements AlertIndex
 {
+    private const PRICE_SCALE = 8;
+
     public function add(Alert $alert): void
     {
     }
@@ -61,5 +63,19 @@ final readonly class DatabaseAlertIndex implements AlertIndex
             ->where('created_at', '<=', $fetchedAt)
             ->where('target_price',
                 $direction === AlertDirection::ABOVE ? '<=' : '>=', $price);
+    }
+
+    public function crosses(string $price): bool
+    {
+        $lowestAbove = Alert::query()
+            ->where('direction', AlertDirection::ABOVE->value)
+            ->min('target_price');
+        if ($lowestAbove !== null && bccomp($price, (string) $lowestAbove, self::PRICE_SCALE) >= 0) {
+            return true;
+        }
+        $highestBelow = Alert::query()
+            ->where('direction', AlertDirection::BELOW->value)
+            ->max('target_price');
+        return $highestBelow !== null && bccomp($price, (string) $highestBelow, self::PRICE_SCALE) <= 0;
     }
 }

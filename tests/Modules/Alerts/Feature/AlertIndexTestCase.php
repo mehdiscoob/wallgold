@@ -123,4 +123,16 @@ abstract class AlertIndexTestCase extends TestCase
 
         return $alert;
     }
+
+    public function test_it_sees_a_crossing_from_the_nearest_targets(): void
+    {
+        $this->assertFalse($this->index()->crosses('4500'));
+
+        $this->alert('5000', 'above');
+        $this->alert('4000', 'below');
+
+        $this->assertFalse($this->index()->crosses('4500'));
+        $this->assertTrue($this->index()->crosses('5000'));
+        $this->assertTrue($this->index()->crosses('4000'));
+    }
 }

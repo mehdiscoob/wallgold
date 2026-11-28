@@ -124,7 +124,7 @@ final class CheckGoldPriceAlertsTest extends TestCase
             price: $price,
             currency: 'USD',
             unit: 'troy_ounce',
-            fetchedAt: CarbonImmutable::parse('2026-11-27T12:00:01+00:00'),
+            fetchedAt: CarbonImmutable::now(),
         );
     }
 }

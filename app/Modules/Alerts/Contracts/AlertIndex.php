@@ -19,4 +19,7 @@ interface AlertIndex
     public function claim(string $price, CarbonImmutable $fetchedAt, int $limit): Collection;
 
     public function rebuild(): void;
+
+    public function crosses(string $price): bool;
+
 }

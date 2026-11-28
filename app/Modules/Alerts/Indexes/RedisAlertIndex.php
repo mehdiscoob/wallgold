@@ -36,6 +36,18 @@ final readonly class RedisAlertIndex implements AlertIndex
         return claimed
         LUA;
 
+    private const CROSSES_SCRIPT = <<<'LUA'
+    local above = redis.call('ZRANGEBYSCORE', KEYS[1], '-inf', ARGV[1], 'LIMIT', 0, 1)
+    if #above > 0 then
+        return 1
+    end
+    local below = redis.call('ZRANGEBYSCORE', KEYS[2], ARGV[1], '+inf', 'LIMIT', 0, 1)
+    if #below > 0 then
+        return 1
+    end
+    return 0
+    LUA;
+
     public function __construct(
         private RedisFactory $redis,
         private string $connection,
@@ -139,5 +151,16 @@ final readonly class RedisAlertIndex implements AlertIndex
     private function redis(): Connection
     {
         return $this->redis->connection($this->connection);
+    }
+
+    public function crosses(string $price): bool
+    {
+        return (int) $this->redis()->eval(
+                self::CROSSES_SCRIPT,
+                2,
+                $this->key(AlertDirection::ABOVE),
+                $this->key(AlertDirection::BELOW),
+                $price,
+            ) === 1;
     }
 }

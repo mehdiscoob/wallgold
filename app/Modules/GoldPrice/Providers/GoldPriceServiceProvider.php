@@ -3,6 +3,8 @@
 namespace App\Modules\GoldPrice\Providers;
 
 use App\Modules\GoldPrice\Contracts\GoldPriceProvider;
+use App\Modules\GoldPrice\Sources\ApiGoldPriceProvider;
+use App\Modules\GoldPrice\Sources\MockGoldPriceProvider;
 use Illuminate\Support\ServiceProvider;
 use InvalidArgumentException;
 

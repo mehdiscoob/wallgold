@@ -2,7 +2,7 @@
 
 namespace Tests\Modules\GoldPrice\Unit;
 
-use App\Modules\GoldPrice\Providers\ApiGoldPriceProvider;
+use App\Modules\GoldPrice\Sources\ApiGoldPriceProvider;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 use Tests\TestCase;

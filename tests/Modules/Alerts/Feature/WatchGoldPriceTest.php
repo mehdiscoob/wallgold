@@ -2,6 +2,7 @@
 
 namespace Tests\Modules\Alerts\Feature;
 
+use App\Modules\Alerts\Contracts\AlertIndex;
 use App\Modules\Alerts\Jobs\ProcessPriceChange;
 use App\Modules\GoldPrice\Contracts\GoldPriceProvider;
 use App\Modules\GoldPrice\DTOs\GoldPriceData;
@@ -25,6 +26,9 @@ final class WatchGoldPriceTest extends TestCase
             'alerts.watch.interval_ms' => 0,
             'alerts.watch.max_ticks' => 3,
         ]);
+        $this->mock(AlertIndex::class, function ($mock): void {
+            $mock->shouldReceive('crosses')->andReturn(true);
+        });
     }
 
     public function test_it_stops_after_the_tick_limit_and_dispatches_only_on_change(): void

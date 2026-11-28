@@ -69,6 +69,6 @@ final readonly class GoldPriceService
 
     private function samePrice(string $left, string $right): bool
     {
-        return abs((float) $left - (float) $right) < 0.00000001;
+        return bccomp($left, $right, 8) === 0;
     }
 }

@@ -12,7 +12,7 @@ A user picks a target gold price. When the market crosses it, the app sends one 
 
 ## Flow
 
-`watcher` runs `php artisan alerts:watch`, a long-running loop. Each tick fetches the price and caches it in Redis. If the price did not change, the tick ends. If it did, the tick dispatches `ProcessPriceChange` to the `alerts` queue and moves on. A tick never queries alerts or sends mail, so a large price jump does not hold up the next tick.
+`watcher` runs `php artisan alerts:watch`, a long-running loop. Each tick fetches the price and caches it in Redis. If the price did not change, the tick ends. If it did, the tick checks the lowest `above` target and the highest `below` target, and dispatches `ProcessPriceChange` to the `alerts` queue only when the new price has crossed one of them. The tick does not claim alerts or send mail.
 
 `ProcessPriceChange` dispatches `ALERTS_CLAIM_WORKERS` (default 4) `DeliverAlertChunk` jobs. Each claims up to `ALERTS_CLAIM_BATCH` (default 500) crossed alerts, deletes them, queues one `AlertTriggeredMail` on the `mail` queue, and dispatches another `DeliverAlertChunk` if its batch came back full. Horizon runs `alerts` and `mail` on separate supervisors, with more workers and a higher priority for `alerts`, so a backlog of email cannot hold up the next claim.
 

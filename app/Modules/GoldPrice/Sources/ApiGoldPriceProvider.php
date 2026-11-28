@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Modules\GoldPrice\Providers;
+namespace App\Modules\GoldPrice\Sources;
 
 use App\Modules\GoldPrice\Contracts\GoldPriceProvider;
 use App\Modules\GoldPrice\DTOs\GoldPriceData;

@@ -19,16 +19,13 @@ final readonly class CreateAlert
 
     public function execute(User $user, CreateAlertData $data): Alert
     {
-        $current = (float) $this->prices->latest()->price;
-        $target = (float) $data->targetPrice;
-
         $alert = Alert::query()->createOrFirst(
             [
                 'user_id' => $user->id,
                 'target_price' => $data->targetPrice,
             ],
             [
-                'direction' => $target > $current
+                'direction' => bccomp($data->targetPrice, $this->prices->latest()->price, 8) === 1
                     ? AlertDirection::ABOVE
                     : AlertDirection::BELOW,
             ],
