@@ -18,8 +18,7 @@ final class AlertFactory extends Factory
         return [
             'user_id' => User::factory(),
             'target_price' => '4500.00000000',
-            'direction' => 'above',
-            'status' => 'active'
+            'direction' => 'above'
         ];
     }
 }

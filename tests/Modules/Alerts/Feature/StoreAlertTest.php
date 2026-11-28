@@ -37,8 +37,7 @@ final class StoreAlertTest extends TestCase
             ->assertJsonPath('direction', 'above');
 
         $this->assertDatabaseHas('alerts', [
-            'direction' => 'above',
-            'status' => 'active',
+            'direction' => 'above'
         ]);
     }
 

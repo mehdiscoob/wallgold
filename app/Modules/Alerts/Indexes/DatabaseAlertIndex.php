@@ -4,7 +4,6 @@ namespace App\Modules\Alerts\Indexes;
 
 use App\Modules\Alerts\Contracts\AlertIndex;
 use App\Modules\Alerts\Enums\AlertDirection;
-use App\Modules\Alerts\Enums\AlertStatus;
 use App\Modules\Alerts\Models\Alert;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -49,7 +48,6 @@ final readonly class DatabaseAlertIndex implements AlertIndex
     {
         return Alert::query()
             ->select(['id', 'user_id', 'target_price', 'direction'])
-            ->where('status', AlertStatus::ACTIVE->value)
             ->where('direction', $direction->value)
             ->where('target_price', $direction === AlertDirection::ABOVE ? '<=' : '>=', $price);
     }
