@@ -22,15 +22,21 @@ final readonly class CreateAlert
         $current = (float) $this->prices->latest()->price;
         $target = (float) $data->targetPrice;
 
-        $alert = Alert::query()->create([
-            'user_id' => $user->id,
-            'target_price' => $data->targetPrice,
-            'direction' => $target > $current
-                ? AlertDirection::ABOVE
-                : AlertDirection::BELOW,
-        ]);
+        $alert = Alert::query()->createOrFirst(
+            [
+                'user_id' => $user->id,
+                'target_price' => $data->targetPrice,
+            ],
+            [
+                'direction' => $target > $current
+                    ? AlertDirection::ABOVE
+                    : AlertDirection::BELOW,
+            ],
+        );
 
-        DB::afterCommit(fn () => $this->index->add($alert));
+        if ($alert->wasRecentlyCreated) {
+            DB::afterCommit(fn () => $this->index->add($alert));
+        }
 
         return $alert;
     }

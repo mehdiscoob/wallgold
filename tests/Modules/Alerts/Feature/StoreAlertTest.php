@@ -90,4 +90,58 @@ final class StoreAlertTest extends TestCase
 
         $this->assertSame(0, Alert::query()->count());
     }
+
+    public function test_the_same_email_and_price_returns_the_existing_alert(): void
+    {
+        $first = $this->postJson('/api/alerts', [
+            'email' => 'ada@example.com',
+            'target_price' => '2700',
+        ])->assertCreated();
+
+        $this->postJson('/api/alerts', [
+            'email' => '  ADA@Example.com ',
+            'target_price' => '2700.00',
+        ])->assertOk()
+            ->assertJsonPath('id', $first->json('id'));
+
+        $this->assertSame(1, User::query()->count());
+        $this->assertSame(1, Alert::query()->count());
+    }
+
+    public function test_it_accepts_up_to_eight_decimals(): void
+    {
+        $this->postJson('/api/alerts', [
+            'email' => 'ada@example.com',
+            'target_price' => '2700.12345678',
+        ])->assertCreated()
+            ->assertJsonPath('target_price', '2700.12345678');
+    }
+
+    public function test_it_rejects_prices_the_column_cannot_store(): void
+    {
+        foreach (['1e30', '10000000000', '2700.123456789', '-5'] as $price) {
+            $this->postJson('/api/alerts', [
+                'email' => 'ada@example.com',
+                'target_price' => $price,
+            ])->assertUnprocessable()
+                ->assertJsonValidationErrors(['target_price']);
+        }
+
+        $this->assertSame(0, Alert::query()->count());
+    }
+
+    public function test_it_throttles_alert_creation_per_ip(): void
+    {
+        for ($i = 0; $i < 10; $i++) {
+            $this->postJson('/api/alerts', [
+                'email' => "user{$i}@example.com",
+                'target_price' => (string) (2700 + $i),
+            ])->assertCreated();
+        }
+
+        $this->postJson('/api/alerts', [
+            'email' => 'late@example.com',
+            'target_price' => '2800',
+        ])->assertTooManyRequests();
+    }
 }

@@ -2,10 +2,10 @@
 
 namespace App\Modules\Alerts\Http\Controllers;
 
-use App\Modules\Users\Models\User;
 use App\Modules\Alerts\Actions\CreateAlert;
 use App\Modules\Alerts\DTOs\CreateAlertData;
 use App\Modules\Alerts\Http\Requests\StoreAlertRequest;
+use App\Modules\Users\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -16,7 +16,7 @@ final class StoreAlertController
     {
         $email = $request->string('email')->toString();
 
-        $user = User::query()->firstOrCreate(
+        $user = User::query()->createOrFirst(
             ['email' => $email],
             [
                 'name' => $email,
@@ -36,6 +36,6 @@ final class StoreAlertController
             'email' => $user->email,
             'target_price' => $alert->target_price,
             'direction' => $alert->direction->value,
-        ], 201);
+        ], $alert->wasRecentlyCreated ? 201 : 200);
     }
 }
