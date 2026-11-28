@@ -29,11 +29,12 @@ final class DeliverAlertChunkTest extends TestCase
             'direction' => 'above',
         ]);
 
-        DeliverAlertChunk::dispatch('2700');
+        DeliverAlertChunk::dispatch('2700', 'USD');
 
         Mail::assertQueued(AlertTriggeredMail::class, function (AlertTriggeredMail $mail): bool {
             return $mail->hasTo('ada@example.com')
-                && $mail->currentPrice === '2700';
+                && $mail->currentPrice === '2700'
+                && $mail->currency === 'USD';
         });
 
         $this->assertModelMissing($alert);
@@ -48,7 +49,7 @@ final class DeliverAlertChunkTest extends TestCase
             'direction' => 'above',
         ]);
 
-        DeliverAlertChunk::dispatch('2700');
+        DeliverAlertChunk::dispatch('2700', 'USD');
 
         Mail::assertNothingQueued();
         $this->assertModelExists($alert);
@@ -63,8 +64,8 @@ final class DeliverAlertChunkTest extends TestCase
             'direction' => 'below',
         ]);
 
-        DeliverAlertChunk::dispatch('2700');
-        DeliverAlertChunk::dispatch('2700');
+        DeliverAlertChunk::dispatch('2700', 'USD');
+        DeliverAlertChunk::dispatch('2700', 'USD');
 
         Mail::assertQueued(AlertTriggeredMail::class, 1);
         $this->assertDatabaseCount('alerts', 0);
@@ -81,10 +82,10 @@ final class DeliverAlertChunkTest extends TestCase
             'direction' => 'above',
         ]);
 
-        (new DeliverAlertChunk('2700'))->handle(app(AlertIndex::class));
+        (new DeliverAlertChunk('2700', 'USD'))->handle(app(AlertIndex::class));
 
         Mail::assertQueued(AlertTriggeredMail::class, 2);
-        Queue::assertPushedOn('alerts', DeliverAlertChunk::class, fn (DeliverAlertChunk $job): bool => $job->price === '2700');
+        Queue::assertPushedOn('alerts', DeliverAlertChunk::class, fn (DeliverAlertChunk $job): bool => $job->price === '2700' && $job->currency === 'USD');
     }
 
     public function test_a_partial_chunk_ends_the_chain(): void
@@ -98,7 +99,7 @@ final class DeliverAlertChunkTest extends TestCase
             'direction' => 'above',
         ]);
 
-        (new DeliverAlertChunk('2700'))->handle(app(AlertIndex::class));
+        (new DeliverAlertChunk('2700', 'USD'))->handle(app(AlertIndex::class));
 
         Queue::assertNotPushed(DeliverAlertChunk::class);
     }
@@ -113,7 +114,7 @@ final class DeliverAlertChunkTest extends TestCase
             'direction' => 'above',
         ]);
 
-        ProcessPriceChange::dispatch('2700');
+        ProcessPriceChange::dispatch('2700', 'USD');
 
         Mail::assertQueued(AlertTriggeredMail::class, 5);
         $this->assertDatabaseCount('alerts', 0);
@@ -124,7 +125,7 @@ final class DeliverAlertChunkTest extends TestCase
         Queue::fake();
         config(['alerts.claim_workers' => 3]);
 
-        (new ProcessPriceChange('2700'))->handle();
+        (new ProcessPriceChange('2700', 'USD'))->handle();
 
         Queue::assertPushedOn('alerts', DeliverAlertChunk::class);
         Queue::assertPushed(DeliverAlertChunk::class, 3);

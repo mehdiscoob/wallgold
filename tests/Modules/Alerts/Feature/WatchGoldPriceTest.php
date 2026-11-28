@@ -38,7 +38,7 @@ final class WatchGoldPriceTest extends TestCase
         $this->artisan('alerts:watch')->assertSuccessful();
 
         Queue::assertPushed(ProcessPriceChange::class, 2);
-        Queue::assertPushed(ProcessPriceChange::class, fn (ProcessPriceChange $job): bool => $job->price === '2700');
+        Queue::assertPushed(ProcessPriceChange::class, fn (ProcessPriceChange $job): bool => $job->price === '2700' && $job->currency === 'USD');
     }
 
     public function test_a_failing_tick_does_not_stop_the_loop(): void
