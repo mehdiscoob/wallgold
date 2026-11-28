@@ -80,22 +80,6 @@ services:
             - redis
         command: php artisan horizon
         restart: unless-stopped
-    scheduler:
-        image: 'sail-8.5/app'
-        extra_hosts:
-            - 'host.docker.internal:host-gateway'
-        environment:
-            WWWUSER: '${WWWUSER}'
-            LARAVEL_SAIL: 1
-        volumes:
-            - '.:/var/www/html'
-        networks:
-            - sail
-        depends_on:
-            - mysql
-            - redis
-        command: php artisan schedule:work
-        restart: unless-stopped
     watcher:
         image: 'sail-8.5/app'
         extra_hosts:
